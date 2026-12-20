@@ -1,0 +1,11 @@
+[project]
+name = "just-odin"
+source = "src"
+output = "build"
+
+[toolchain]
+odin = "latest"
+ols = "latest"
+
+[web]
+builder = "odin"

@@ -1,0 +1,4 @@
+* text=auto
+*.odin text eol=lf
+*.json text eol=lf
+*.wasm binary
