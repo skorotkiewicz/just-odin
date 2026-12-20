@@ -9,3 +9,8 @@ ols = "latest"
 
 [web]
 builder = "odin"
+# To use Emscripten instead, comment out the line above and uncomment these:
+# builder = "emscripten"
+# shell = "web/index.html"
+# js_libraries = ["web/bridge.js"]
+# exports = ["web_start"]

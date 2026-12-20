@@ -1,3 +1,4 @@
+#+build !freestanding
 package main
 
 import "core:fmt"

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odin + WebAssembly</title>
+</head>
+<body>
+  <h1>Odin + WebAssembly</h1>
+  <p id="output" role="status">Loading…</p>
+  <script>
+    var Module = {
+      onRuntimeInitialized() { Module._web_start(); },
+      onAbort() { document.getElementById('output').textContent = 'Could not load WebAssembly.'; },
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
