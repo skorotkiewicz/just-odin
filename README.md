@@ -19,6 +19,24 @@ From the repository root:
 
 Put `odn` on your `PATH` to use it from any project. The binary itself does not need Go, Just, Python, or the source checkout. `setup-odin` installs only the compiler. `watch` and the local web server are built in; Wasmtime is needed only for `run-wasi`.
 
+## Enable Tab completion
+
+With `odn` on your `PATH`, generate a completion script once for your shell:
+
+**Zsh**
+
+```zsh
+mkdir -p ~/.zsh/completions
+odn completions zsh > ~/.zsh/completions/_odn
+```
+
+Add `fpath=(~/.zsh/completions $fpath)` to `~/.zshrc` **before** your existing
+`compinit` call (or before your shell framework loads). If you don't already
+initialize completion, add `autoload -Uz compinit && compinit` after that line.
+Open a new shell, then try `odn bu<Tab>` or `odn init <Tab>`.
+
+**Bash**: Add `source <(odn completions bash)` to `~/.bashrc`, then open a new shell.
+
 ## Start a project
 
 ```sh

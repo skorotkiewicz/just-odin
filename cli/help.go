@@ -24,6 +24,7 @@ var helpGroups = []helpGroup{
 		{"init", "[cli|raylib] [--no-setup]", "Scaffold a project without overwriting files", ""},
 		{"path", "NAME", "Print a path such as web_dir or odin_home", ""},
 		{"clean", "", "Remove known build outputs", ""},
+		{"completions", "bash|zsh", "Print a shell completion script", ""},
 	}},
 	{"toolchain", []helpCommand{
 		{"doctor", "", "Check the toolchain and prerequisites", ""},

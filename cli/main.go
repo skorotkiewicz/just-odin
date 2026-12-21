@@ -70,6 +70,9 @@ func runCLI(ctx context.Context, con console, args []string) error {
 		return usageError(fmt.Sprintf("unknown command %q", args[0]))
 	}
 	args = args[1:]
+	if name == "completions" {
+		return writeCompletions(con.out, args)
+	}
 	var force, noSetup bool
 	template := "cli"
 	port := 8080
