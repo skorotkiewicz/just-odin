@@ -13,44 +13,6 @@ import (
 	"syscall"
 )
 
-const usage = `Usage: odn [-C DIR] COMMAND [ARGS...]
-
-Project:
-  init [cli|raylib] [--no-setup]   Scaffold a project without overwriting files
-  config [--get SECTION.KEY]    Show effective odin-project.toml settings
-  path NAME                     Print a path (e.g. web_dir, binary, odin_home)
-  clean                         Remove known build outputs
-
-Toolchain:
-  setup                         Install missing Odin, OLS and odinfmt
-  setup-odin [--force]            Install or reinstall Odin
-  setup-ols [--force]             Install or reinstall OLS and odinfmt
-  update                        Reinstall the selected Odin and OLS releases
-  info | doctor                 Report versions or check prerequisites
-  uninstall-toolchain           Remove the selected toolchain after confirmation
-
-Build and run:
-  build (b)                     Build an optimized executable
-  build-debug | build-size | build-native | build-release
-  build-wasi | build-wasm       Build a WASI module or a browser site
-  run (r) [-- ARGS...]           Debug-build and run the executable
-  exec [-- ARGS...]              Build and run the optimized executable
-  run-wasi [-- ARGS...]          Build and run the module with Wasmtime
-  run-wasm [PORT]                Build and serve the site on 127.0.0.1 (default 8080)
-  watch (w)                     Rerun on changes to .odin files
-
-Quality:
-  test (t) [FLAGS...]            Run Odin tests
-  check | lint | doc            Type-check, check strict style, or generate docs
-  fmt (f) | fmt-check            Format the package or show formatting differences
-  all | ci                      Format (or fmt-check for ci), lint, test and build
-
-Without -C, commands use the nearest parent containing odin-project.toml,
-or the current directory if none exists. init defaults to the current directory.
-`
-
-var aliases = map[string]string{"b": "build", "r": "run", "t": "test", "f": "fmt", "w": "watch"}
-
 var buildFlags = map[string][]string{
 	"build":         {"-o:speed"},
 	"build-debug":   {"-debug", "-o:none"},
@@ -101,13 +63,13 @@ func runCLI(ctx context.Context, con console, args []string) error {
 		dir, args = args[1], args[2:]
 	}
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" || args[0] == "help" {
-		_, err := io.WriteString(con.out, usage)
-		return err
+		return writeHelp(con.out, helpColor(con.out))
 	}
-	name, args := args[0], args[1:]
-	if cmd, ok := aliases[name]; ok {
-		name = cmd
+	name, ok := commandNames[args[0]]
+	if !ok {
+		return usageError(fmt.Sprintf("unknown command %q", args[0]))
 	}
+	args = args[1:]
 	var force, noSetup bool
 	template := "cli"
 	port := 8080
@@ -150,14 +112,10 @@ func runCLI(ctx context.Context, con console, args []string) error {
 		if len(args) > 0 && args[0] == "--" {
 			args = args[1:]
 		}
-	case "clean", "setup", "update", "info", "doctor", "uninstall-toolchain", "build", "build-debug",
-		"build-size", "build-native", "build-release", "build-wasi", "build-wasm", "watch",
-		"check", "lint", "doc", "fmt", "fmt-check", "all", "ci":
+	default:
 		if len(args) != 0 {
 			return usageError(name + " does not take arguments")
 		}
-	default:
-		return usageError(fmt.Sprintf("unknown command %q", name))
 	}
 
 	root, err := projectRoot(dir, name != "init")
