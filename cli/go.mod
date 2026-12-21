@@ -1,4 +1,4 @@
-module just-odin/cli
+module just-odin/odn
 
 go 1.25.0
 

@@ -24,7 +24,7 @@ func executable(path string) bool {
 func (a app) odinCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
 	odin := a.tool("odin")
 	if !executable(odin) {
-		return nil, fmt.Errorf("Odin not found at %s; run 'odin-project setup-odin'", odin)
+		return nil, fmt.Errorf("Odin not found at %s; run 'odn setup-odin'", odin)
 	}
 	return a.command(ctx, odin, args...), nil
 }
@@ -96,7 +96,7 @@ func (a app) format(ctx context.Context, check bool) error {
 	}
 	formatter := a.tool("odinfmt")
 	if !executable(formatter) {
-		return fmt.Errorf("odinfmt not found at %s; run 'odin-project setup-ols'", formatter)
+		return fmt.Errorf("odinfmt not found at %s; run 'odn setup-ols'", formatter)
 	}
 	changed := false
 	for _, entry := range entries {
@@ -131,7 +131,7 @@ func (a app) format(ctx context.Context, check bool) error {
 		}
 	}
 	if changed {
-		return errors.New("formatting differs; run 'odin-project fmt'")
+		return errors.New("formatting differs; run 'odn fmt'")
 	}
 	return nil
 }
@@ -223,7 +223,7 @@ func (a app) watch(ctx context.Context) error {
 		return fmt.Errorf("no .odin files under %s", a.source)
 	}
 	if !executable(a.tool("odin")) {
-		return errors.New("Odin is not installed; run 'odin-project setup-odin'")
+		return errors.New("Odin is not installed; run 'odn setup-odin'")
 	}
 	var cmd *exec.Cmd
 	var done chan error

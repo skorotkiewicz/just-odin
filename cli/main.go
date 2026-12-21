@@ -13,7 +13,7 @@ import (
 	"syscall"
 )
 
-const usage = `Usage: odin-project [-C DIR] COMMAND [ARGS...]
+const usage = `Usage: odn [-C DIR] COMMAND [ARGS...]
 
 Project:
   init [cli|raylib] [--no-setup]   Scaffold a project without overwriting files
@@ -82,10 +82,10 @@ func main() {
 		if errors.As(err, &status) && status.ExitCode() > 0 {
 			os.Exit(status.ExitCode())
 		}
-		fmt.Fprintln(os.Stderr, "odin-project:", err)
+		fmt.Fprintln(os.Stderr, "odn:", err)
 		var badUsage usageError
 		if errors.As(err, &badUsage) {
-			fmt.Fprintln(os.Stderr, "Run 'odin-project --help' for usage.")
+			fmt.Fprintln(os.Stderr, "Run 'odn --help' for usage.")
 			os.Exit(2)
 		}
 		os.Exit(1)
@@ -121,22 +121,22 @@ func runCLI(ctx context.Context, con console, args []string) error {
 			case (arg == "cli" || arg == "raylib") && !seen:
 				template, seen = arg, true
 			default:
-				return usageError("usage: odin-project init [cli|raylib] [--no-setup]")
+				return usageError("usage: odn init [cli|raylib] [--no-setup]")
 			}
 		}
 	case "setup-odin", "setup-ols":
 		if len(args) == 1 && (args[0] == "--force" || args[0] == "true" || args[0] == "false") {
 			force = args[0] != "false"
 		} else if len(args) != 0 {
-			return usageError("usage: odin-project " + name + " [--force]")
+			return usageError("usage: odn " + name + " [--force]")
 		}
 	case "config":
 		if len(args) != 0 && (len(args) != 2 || args[0] != "--get") {
-			return usageError("usage: odin-project config [--get SECTION.KEY]")
+			return usageError("usage: odn config [--get SECTION.KEY]")
 		}
 	case "path":
 		if len(args) != 1 {
-			return usageError("usage: odin-project path NAME")
+			return usageError("usage: odn path NAME")
 		}
 	case "run-wasm":
 		var err error
@@ -144,7 +144,7 @@ func runCLI(ctx context.Context, con console, args []string) error {
 			port, err = parsePort(args[0])
 		}
 		if len(args) > 1 || err != nil {
-			return usageError("usage: odin-project run-wasm [PORT] (0–65535)")
+			return usageError("usage: odn run-wasm [PORT] (0–65535)")
 		}
 	case "run", "exec", "run-wasi", "test":
 		if len(args) > 0 && args[0] == "--" {

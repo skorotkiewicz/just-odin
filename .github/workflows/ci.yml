@@ -33,17 +33,17 @@ jobs:
         working-directory: cli
         run: |
           go test ./...
-          CGO_ENABLED=0 go build -o "$RUNNER_TEMP/odin-project" .
+          CGO_ENABLED=0 go build -o "$RUNNER_TEMP/odn" .
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Install Odin and test the native build
         run: |
-          odin-project setup-odin
-          odin-project test
-          odin-project build
+          odn setup-odin
+          odn test
+          odn build
       - name: Read web builder
         id: web
         run: |
-          builder=$(odin-project config --get web.builder)
+          builder=$(odn config --get web.builder)
           echo "builder=$builder" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         if: steps.web.outputs.builder == 'emscripten'
@@ -68,11 +68,11 @@ jobs:
             ./.emsdk/emsdk activate "$EMSDK_VERSION"
             source .emsdk/emsdk_env.sh
           fi
-          odin-project build-wasm
+          odn build-wasm
       - name: Stage the browser site
         if: github.ref == 'refs/heads/main'
         run: |
-          site=$(odin-project path web_dir)
+          site=$(odn path web_dir)
           test -s "$site/index.html"
           mkdir -p "$RUNNER_TEMP/pages"
           cp -a "$site/." "$RUNNER_TEMP/pages/"

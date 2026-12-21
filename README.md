@@ -1,40 +1,49 @@
-# just-odin
+# odn
 
-A small Odin starter powered by `just`. The same “Hello, Odin!” program runs as a native executable and in the browser. The default browser build uses Odin’s JavaScript runtime and doesn’t need Emscripten.
+`odn` is a standalone command-line tool for Odin projects. It scaffolds projects, installs their selected toolchains, and handles everyday commands such as build, run, test, and format. The example in this repository prints “Hello, Odin!” both as a native executable and in the browser.
 
-## Get started
+## Build and try the CLI
 
-Requirements: `just`, Bash, Python 3.11+, `curl`, `jq`, `tar`, and a C toolchain. `just setup` also uses `unzip` to install the language server and formatter.
+Building the CLI from source requires **Go 1.25 or newer**. Linux (x86-64/ARM64) and Apple Silicon macOS are supported for automatic toolchain installation. Install a C toolchain for native Odin builds (Xcode Command Line Tools on macOS).
+
+From the repository root:
 
 ```sh
-just setup-odin  # install the Odin compiler selected in odin-project.toml
-just run         # print Hello, Odin! in the terminal
-just test        # run the example test
-just run-wasm    # open http://127.0.0.1:8080 to see Hello, Odin! in the browser
+(cd cli && CGO_ENABLED=0 go build -o ../build/odn .)
+./build/odn --help
+./build/odn setup        # Odin, OLS, and odinfmt
+./build/odn run          # Hello, Odin!
+./build/odn test
+./build/odn ci           # fmt-check, lint, test, build
 ```
 
-Edit `src/` to make it your own. Set the project name and toolchain versions in `odin-project.toml`. Run `just` to list recipes, or `just doctor` to check your setup. For editor tooling and `just ci`, run `just setup` first.
+Put `odn` on your `PATH` to use it from any project. The binary itself does not need Go, Just, Python, or the source checkout. `setup-odin` installs only the compiler. `watch` and the local web server are built in; Wasmtime is needed only for `run-wasi`.
 
-## Use Emscripten instead
+## Start a project
 
-Install and activate [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) so `emcc` is on your `PATH`. In `odin-project.toml`, replace the `[web]` table with:
-
-```toml
-[web]
-builder = "emscripten"
-shell = "web/index.html"
-js_libraries = ["web/bridge.js"]
-exports = ["web_start"]
+```sh
+mkdir my-app && cd my-app
+odn init                 # use `init raylib` for the raylib template
+odn run
+odn watch
 ```
 
-Run `just run-wasm` again. The plain HTML page in `web/` displays the same Odin greeting. This is a starting point for projects that need Emscripten to link C or raylib libraries; the default Odin builder is lighter for pure Odin projects. GitHub Actions installs and caches the SDK only when this builder is selected.
+Use `init --no-setup` to scaffold without downloading tools. `init` preserves existing source and config. Other commands use the nearest parent containing `odin-project.toml`, or the current directory if there is no manifest. Use `odn -C DIR COMMAND` to select a directory explicitly.
 
-## Publish to GitHub Pages
+Set the project name, source and output directories, and release tags in `odin-project.toml`. `ODIN_VERSION` and `OLS_VERSION` override release tags. Tools go into `~/odin-dev` by default (`ODIN_HOME` overrides it); version pins use a separate directory for each Odin/OLS pair. Run `odn config` for the effective settings, `odn path odin_home` for the selected install directory, and `odn doctor` to check your setup.
 
-In **Settings → Pages**, choose **GitHub Actions** as the source, then push to `main` or run **CI and Pages** manually from `main`. The workflow tests and builds the native and browser versions; pull requests run the same checks without deploying.
+## Build for the browser
 
-For other static hosts, run `just build-wasm` and upload the contents of `build/just-odin-web/`, excluding `.just-odin` (a local cleanup marker).
+New projects default to the Odin JavaScript runtime (`js_wasm32` and `odin.js`) with no SDK required. This repository's manifest selects Emscripten to demonstrate that builder. Install and activate [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) so `emcc` is on your `PATH`, or replace the `[web]` table with `builder = "odin"` to try the pure Odin version.
 
-## Start from a single file
+```sh
+odn run-wasm            # build and serve at http://127.0.0.1:8080
+odn build-wasm          # build a static site without serving it
+odn path web_dir        # print the site's absolute path
+```
 
-If you don’t want the example files or GitHub workflow, copy only `justfile` to a new directory and run `just init`.
+The Emscripten builder accepts `shell`, `libraries` (including `"raylib"`), `js_libraries`, and `exports`. For other workflows, set `builder = "custom"` and `script = "path/to/build.sh"`. The CLI runs the Bash script with the compiler path, source directory, and staging directory as arguments. The script must write `index.html` and any assets to the staging directory.
+
+For GitHub Pages, choose **GitHub Actions** as the source in **Settings → Pages**, then push to `main` or run **CI and Pages** manually from `main`. For other static hosts, upload the contents of the web directory, excluding `.just-odin`, the local cleanup marker.
+
+The original `justfile` remains available for existing Just-based workflows.

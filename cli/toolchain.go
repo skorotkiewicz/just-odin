@@ -69,7 +69,7 @@ func (a app) doctor(ctx context.Context) error {
 		fmt.Fprintf(a.out, "Web: %s (inputs found)\n", a.webString("builder"))
 	}
 	if missing {
-		return errors.New("install prerequisites, then run 'odin-project setup'")
+		return errors.New("install prerequisites, then run 'odn setup'")
 	}
 	if webErr != nil {
 		return webErr

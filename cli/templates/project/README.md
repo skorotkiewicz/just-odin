@@ -1,21 +1,21 @@
 # {{name}}
 
-An Odin project. Run `odin-project --help` to list all commands.
+An Odin project. Run `odn --help` to list all commands.
 
 ## Everyday commands
 
-- `odin-project run`: debug build and run; pass program arguments after `--`
-- `odin-project build`: optimized build into `{{out}}/`
-- `odin-project watch`: rerun on file changes
-- `odin-project test`: run @(test) procedures
-- `odin-project fmt` / `odin-project lint`: format / strict checks
-- `odin-project ci`: fmt-check, lint, test, build
+- `odn run`: debug build and run; pass program arguments after `--`
+- `odn build`: optimized build into `{{out}}/`
+- `odn watch`: rerun on file changes
+- `odn test`: run @(test) procedures
+- `odn fmt` / `odn lint`: format / strict checks
+- `odn ci`: fmt-check, lint, test, build
 
 ## WebAssembly
 
-- `odin-project run-wasi`: build and run the WASI module (requires wasmtime)
-- `odin-project build-wasm`: publish `{{out}}/{{name}}-web/` for static hosting
-- `odin-project run-wasm`: build and serve the browser module at http://127.0.0.1:8080
+- `odn run-wasi`: build and run the WASI module (requires wasmtime)
+- `odn build-wasm`: publish `{{out}}/{{name}}-web/` for static hosting
+- `odn run-wasm`: build and serve the browser module at http://127.0.0.1:8080
 - `[web]` is optional. The default `builder = "odin"` uses `js_wasm32` and `odin.js`.
 - `builder = "emscripten"` requires `emcc` and a freestanding WASM entry point.
   Set `shell` (HTML), `libraries` (e.g. `["raylib"]` or local archives),
@@ -25,9 +25,9 @@ An Odin project. Run `odin-project --help` to list all commands.
 
 ## Toolchain
 
-- `odin-project setup`: install missing Odin/OLS into `$ODIN_HOME`
-- `odin-project update`: force-update to the selected releases
-- `odin-project doctor` checks the environment; `odin-project config` prints effective settings
+- `odn setup`: install missing Odin/OLS into `$ODIN_HOME`
+- `odn update`: force-update to the selected releases
+- `odn doctor` checks the environment; `odn config` prints effective settings
 - Edit `odin-project.toml` to set the binary name, source, output and release tags.
-- `ODIN_VERSION` and `OLS_VERSION` override the manifest. Run `odin-project setup` after changing pins.
-- Put the selected toolchain on your editor's PATH (`odin-project path odin_home`).
+- `ODIN_VERSION` and `OLS_VERSION` override the manifest. Run `odn setup` after changing pins.
+- Put the selected toolchain on your editor's PATH (`odn path odin_home`).
