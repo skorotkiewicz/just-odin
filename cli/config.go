@@ -345,11 +345,11 @@ func (p project) writeSetting(out io.Writer, key string) error {
 }
 
 func (p project) abs(rel string) string { return filepath.Join(p.root, rel) }
-func (p project) binary() string       { return filepath.Join(p.output, p.name) }
-func (p project) testBinary() string   { return p.binary() + "-test" }
-func (p project) wasiBinary() string   { return p.binary() + "-wasi.wasm" }
-func (p project) webBinary() string    { return p.binary() + "-web.wasm" }
-func (p project) webDir() string       { return p.binary() + "-web" }
+func (p project) binary() string        { return filepath.Join(p.output, p.name) }
+func (p project) testBinary() string    { return p.binary() + "-test" }
+func (p project) wasiBinary() string    { return p.binary() + "-wasi.wasm" }
+func (p project) webBinary() string     { return p.binary() + "-web.wasm" }
+func (p project) webDir() string        { return p.binary() + "-web" }
 func (p project) tool(name string) string {
 	return filepath.Join(p.toolHome, name)
 }

@@ -23,7 +23,7 @@ const webMarker = ".just-odin"
 
 func (a app) webString(key string) string { value, _ := a.web[key].(string); return value }
 func (a app) webList(key string) []string { value, _ := a.web[key].([]string); return value }
-func (a app) jsRuntime() string          { return a.tool("core/sys/wasm/js/odin.js") }
+func (a app) jsRuntime() string           { return a.tool("core/sys/wasm/js/odin.js") }
 
 func (a app) webLibraries() []string {
 	libs := slices.Clone(a.webList("libraries"))
