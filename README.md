@@ -1,44 +1,96 @@
 # odn
 
-`odn` is a standalone command-line tool for Odin projects. It scaffolds projects, installs their selected toolchains, and handles everyday commands such as build, run, test, and format. The example in this repository prints “Hello, Odin!” both as a native executable and in the browser.
+`odn` is a command-line tool for [Odin](https://odin-lang.org/) projects. Start a project, install its toolchain, and build, run, test, or format it from one command. It also builds WebAssembly for the browser and WASI.
 
-## Build and try the CLI
+## Install
 
-Building the CLI from source requires **Go 1.25 or newer**. Linux (x86-64/ARM64) and Apple Silicon macOS are supported for automatic toolchain installation. Install a C toolchain for native Odin builds (Xcode Command Line Tools on macOS).
+### Arch Linux
 
-From the repository root:
+Install [`odn-bin` from the AUR](https://aur.archlinux.org/packages/odn-bin) with `paru`:
 
 ```sh
-(cd cli && CGO_ENABLED=0 go build -o ../build/odn .)
-./build/odn --help
-./build/odn setup        # Odin, OLS, and odinfmt
-./build/odn run          # Hello, Odin!
-./build/odn test
-./build/odn ci           # fmt-check, lint, test, build
+paru -S odn-bin
 ```
 
-Put `odn` on your `PATH` to use it from any project. The binary itself does not need Go, Just, Python, or the source checkout. `setup-odin` installs only the compiler. `watch` and the local web server are built in; Wasmtime is needed only for `run-wasi`.
-
-## Install on Arch Linux
-
-Install [`odn-bin` from the AUR](https://aur.archlinux.org/packages/odn-bin),
-or use the included PKGBUILD with `base-devel`:
+To use the included PKGBUILD instead, install `base-devel` and run this from the repository root:
 
 ```sh
 (cd packaging/arch && makepkg -si)
 ```
 
-The PKGBUILD downloads a matching prebuilt [GitHub release](https://github.com/skorotkiewicz/just-odin/releases).
-No Go compiler is needed.
+The PKGBUILD downloads the matching GitHub release. The package installs `odn` and shell completions for Zsh and Bash. Zsh uses `compinit`; Bash uses `bash-completion`.
 
-The package puts `odn` on your `PATH` and installs the Zsh and Bash completion
-scripts in the system-wide locations. Open a new shell to pick them up. Zsh
-uses `compinit`; Bash uses the `bash-completion` package.
+### Linux binaries
 
-## Enable Tab completion manually
+Download the x86-64 or ARM64 archive from [GitHub Releases](https://github.com/skorotkiewicz/just-odin/releases), extract it, and put `odn` on your `PATH`.
 
-If you built `odn` by hand instead of installing the Arch package, put it on
-your `PATH` and generate a completion script once for your shell:
+### Build from source
+
+With Go 1.25 or newer, run this from the repository root:
+
+```sh
+(cd cli && CGO_ENABLED=0 go build -o ../build/odn .)
+./build/odn --help
+```
+
+Put the resulting binary on your `PATH` to use it from any project. Go is not needed to run it.
+
+## Quick start
+
+Install a C toolchain for native builds (GCC on Arch or Xcode Command Line Tools on macOS), then create a project:
+
+```sh
+mkdir my-app && cd my-app
+odn init
+odn run     # Hello, Odin!
+odn test
+```
+
+`odn init` installs Odin, the Odin Language Server (OLS), and `odinfmt`, and leaves existing files alone. Use `odn init raylib` for a raylib starter or `odn init --no-setup` to scaffold without downloading tools. Automatic toolchain installation supports Linux on x86-64 and ARM64, and macOS on Apple Silicon.
+
+| Command | What it does |
+| --- | --- |
+| `odn run -- ARG...` | Debug-build and run, passing any arguments after `--` |
+| `odn build` | Build an optimized executable |
+| `odn watch` | Rerun when Odin files change |
+| `odn test` | Run Odin tests |
+| `odn fmt` | Format files in the selected package |
+| `odn ci` | Check formatting, lint, test, and build |
+| `odn doctor` | Check the toolchain and prerequisites |
+
+Run `odn --help` for the full command list.
+
+## Configure a project
+
+`odin-project.toml` sets the project name, source and output directories, and Odin and OLS release tags. Commands find the nearest parent containing that file, or use the current directory if there is none. Use `odn -C DIR COMMAND` to select a project explicitly.
+
+Toolchains go in `~/odin-dev` by default. `ODIN_HOME` changes the base directory; `ODIN_VERSION` and `OLS_VERSION` override release tags. Pinned versions use separate directories so projects can share the tool without replacing each other's compilers.
+
+```sh
+odn config          # show effective project settings
+odn path odin_home  # print the selected toolchain directory
+odn setup-odin      # install only the compiler
+odn update          # reinstall the selected releases
+```
+
+## WebAssembly
+
+```sh
+odn run-wasm      # build and serve at http://127.0.0.1:8080
+odn build-wasm    # build a static site without serving it
+odn path web_dir  # locate the generated site
+odn run-wasi      # build and run with Wasmtime
+```
+
+New projects use Odin's JavaScript runtime by default and don't need an SDK. This repository's example uses Emscripten: activate `emcc` before building it, or replace the `[web]` settings with `builder = "odin"` to try the Odin builder.
+
+The Emscripten builder accepts `shell`, `libraries`, `js_libraries`, and `exports`. To use your own build script, set `builder = "custom"` and `script = "web/build.sh"`. `odn` runs the Bash script with the compiler path, source directory, and staging directory as arguments. Write `index.html` and any assets to the staging directory.
+
+To deploy to a static host, upload the contents of `odn path web_dir`, excluding the `.just-odin` cleanup marker.
+
+## Tab completion
+
+If you installed the Arch package, the scripts are already in your shell's system completion directory. For a manual install, generate them with `odn completions`:
 
 **Zsh**
 
@@ -47,42 +99,12 @@ mkdir -p ~/.zsh/completions
 odn completions zsh > ~/.zsh/completions/_odn
 ```
 
-Add `fpath=(~/.zsh/completions $fpath)` to `~/.zshrc` **before** your existing
-`compinit` call (or before your shell framework loads). If you don't already
-initialize completion, add `autoload -Uz compinit && compinit` after that line.
-Open a new shell, then try `odn bu<Tab>` or `odn init <Tab>`.
+Add `fpath=(~/.zsh/completions $fpath)` to `~/.zshrc` before `compinit` or your shell framework. If your shell doesn't initialize completion yet, add `autoload -Uz compinit && compinit` after the `fpath` line.
 
-**Bash**: Add `source <(odn completions bash)` to `~/.bashrc`, then open a new shell.
+**Bash:** Add `source <(odn completions bash)` to `~/.bashrc`.
 
-## Start a project
-
-```sh
-mkdir my-app && cd my-app
-odn init                 # use `init raylib` for the raylib template
-odn run
-odn watch
-```
-
-Use `init --no-setup` to scaffold without downloading tools. `init` preserves existing source and config. Other commands use the nearest parent containing `odin-project.toml`, or the current directory if there is no manifest. Use `odn -C DIR COMMAND` to select a directory explicitly.
-
-Set the project name, source and output directories, and release tags in `odin-project.toml`. `ODIN_VERSION` and `OLS_VERSION` override release tags. Tools go into `~/odin-dev` by default (`ODIN_HOME` overrides it); version pins use a separate directory for each Odin/OLS pair. Run `odn config` for the effective settings, `odn path odin_home` for the selected install directory, and `odn doctor` to check your setup.
-
-## Build for the browser
-
-New projects default to the Odin JavaScript runtime (`js_wasm32` and `odin.js`) with no SDK required. This repository's manifest selects Emscripten to demonstrate that builder. Install and activate [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) so `emcc` is on your `PATH`, or replace the `[web]` table with `builder = "odin"` to try the pure Odin version.
-
-```sh
-odn run-wasm            # build and serve at http://127.0.0.1:8080
-odn build-wasm          # build a static site without serving it
-odn path web_dir        # print the site's absolute path
-```
-
-The Emscripten builder accepts `shell`, `libraries` (including `"raylib"`), `js_libraries`, and `exports`. For other workflows, set `builder = "custom"` and `script = "path/to/build.sh"`. The CLI runs the Bash script with the compiler path, source directory, and staging directory as arguments. The script must write `index.html` and any assets to the staging directory.
-
-For GitHub Pages, choose **GitHub Actions** as the source in **Settings → Pages**, then push to `main` or run **CI and Pages** manually from `main`. For other static hosts, upload the contents of the web directory, excluding `.just-odin`, the local cleanup marker.
-
-The original `justfile` remains available for existing Just-based workflows.
+Open a new shell and try `odn init ra<Tab>`.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE)
