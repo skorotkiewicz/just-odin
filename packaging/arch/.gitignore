@@ -1,5 +1,6 @@
-/odn/
 /pkg/
 /src/
 /*.pkg.tar.*
 /*.log
+/odn-*-linux-*.tar.gz
+/odn-*-linux-*.tar.gz.sha256

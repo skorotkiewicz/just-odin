@@ -21,12 +21,17 @@ Put `odn` on your `PATH` to use it from any project. The binary itself does not 
 
 ## Install on Arch Linux
 
-With `base-devel` and Git installed, build and install `odn-git` from the current
-checkout (local commits only):
+With `base-devel` installed, install `odn-bin` from the prebuilt
+[GitHub release](https://github.com/skorotkiewicz/just-odin/releases):
 
 ```sh
-(cd packaging/arch && ODN_SOURCE="file://$(realpath ../..)" makepkg -si)
+(cd packaging/arch && makepkg -si)
 ```
+
+This works once the release matching `pkgver` is published. No Go compiler is
+needed. To publish a new release, update `pkgver` in the PKGBUILD and push the
+matching tag (for example `v0.1.0`). The **Release CLI** workflow builds the
+x86-64 and ARM64 archives and publishes them with their SHA-256 checksums.
 
 The package puts `odn` on your `PATH` and installs the Zsh and Bash completion
 scripts in the system-wide locations. Open a new shell to pick them up. Zsh
@@ -79,3 +84,7 @@ The Emscripten builder accepts `shell`, `libraries` (including `"raylib"`), `js_
 For GitHub Pages, choose **GitHub Actions** as the source in **Settings → Pages**, then push to `main` or run **CI and Pages** manually from `main`. For other static hosts, upload the contents of the web directory, excluding `.just-odin`, the local cleanup marker.
 
 The original `justfile` remains available for existing Just-based workflows.
+
+## License
+
+[MIT](LICENSE).
