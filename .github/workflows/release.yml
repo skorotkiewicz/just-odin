@@ -32,3 +32,32 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/odn-release/"*.tar.gz \
             "$RUNNER_TEMP/odn-release/"*.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+
+  publish-aur:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: aur-odn-bin
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set the Arch package version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_NAME" == v* && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sed -i -e "s/^pkgver=.*/pkgver=$version/" -e 's/^pkgrel=.*/pkgrel=1/' packaging/arch/PKGBUILD
+      - name: Verify and publish odn-bin to the AUR
+        uses: KSXGitHub/github-actions-deploy-aur@abe8ac26b51011c88be58c8809fd2ac674068ea5 # v4.1.2
+        with:
+          pkgname: odn-bin
+          pkgbuild: packaging/arch/PKGBUILD
+          updpkgsums: 'true'
+          test: 'true'
+          commit_username: ${{ secrets.AUR_USERNAME }}
+          commit_email: ${{ secrets.AUR_EMAIL }}
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: 'aur: ${{ github.ref_name }}'
+          ssh_keyscan_types: rsa,ecdsa,ed25519

@@ -21,21 +21,32 @@ Put `odn` on your `PATH` to use it from any project. The binary itself does not 
 
 ## Install on Arch Linux
 
-With `base-devel` installed, install `odn-bin` from the prebuilt
-[GitHub release](https://github.com/skorotkiewicz/just-odin/releases):
+Install [`odn-bin` from the AUR](https://aur.archlinux.org/packages/odn-bin)
+once it has been published, or use the included PKGBUILD with `base-devel`:
 
 ```sh
 (cd packaging/arch && makepkg -si)
 ```
 
-This works once the release matching `pkgver` is published. No Go compiler is
-needed. To publish a new release, update `pkgver` in the PKGBUILD and push the
-matching tag (for example `v0.1.0`). The **Release CLI** workflow builds the
-x86-64 and ARM64 archives and publishes them with their SHA-256 checksums.
+The PKGBUILD downloads a matching prebuilt [GitHub release](https://github.com/skorotkiewicz/just-odin/releases).
+No Go compiler is needed.
 
 The package puts `odn` on your `PATH` and installs the Zsh and Bash completion
 scripts in the system-wide locations. Open a new shell to pick them up. Zsh
 uses `compinit`; Bash uses the `bash-completion` package.
+
+### Publishing a release
+
+Push a version tag such as `v0.1.0`. The **Release CLI** workflow publishes
+x86-64 and ARM64 archives on GitHub, then updates `odn-bin` on the AUR. The AUR
+job sets the package version from the tag, resets `pkgrel` to `1`, pins the
+source checksums, tests the package, and generates `.SRCINFO`.
+
+Before the first automated upload, make sure your AUR account can publish
+`odn-bin` and add these GitHub Actions secrets: `AUR_USERNAME`, `AUR_EMAIL`,
+and `AUR_SSH_PRIVATE_KEY` (the private key whose public key is registered with
+that AUR account). The checked-in `pkgver` is only used when building the
+PKGBUILD directly from this repository; keep it in sync with a published tag.
 
 ## Enable Tab completion manually
 
