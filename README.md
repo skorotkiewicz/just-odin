@@ -82,7 +82,7 @@ odn path web_dir  # locate the generated site
 odn run-wasi      # build and run with Wasmtime
 ```
 
-New projects use Odin's JavaScript runtime by default and don't need an SDK. This repository's example uses Emscripten: activate `emcc` before building it, or replace the `[web]` settings with `builder = "odin"` to try the Odin builder.
+The CLI starter uses Odin's JavaScript runtime and doesn't need an SDK. The raylib starter (`odn init raylib`) and this repository's example use [Emscripten](https://emscripten.org/): activate the SDK so `emcc` is on your `PATH` before running `odn run-wasm`. Raylib needs Emscripten to link its static library; changing its builder to `odin` won't work.
 
 The Emscripten builder accepts `shell`, `libraries`, `js_libraries`, and `exports`. To use your own build script, set `builder = "custom"` and `script = "web/build.sh"`. `odn` runs the Bash script with the compiler path, source directory, and staging directory as arguments. Write `index.html` and any assets to the staging directory.
 

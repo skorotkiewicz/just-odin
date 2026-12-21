@@ -16,13 +16,6 @@ import (
 var templates embed.FS
 
 func (a app) initProject(ctx context.Context, kind string) error {
-	var cfg bytes.Buffer
-	if err := a.writeConfig(&cfg); err != nil {
-		return err
-	}
-	if err := a.createFile(manifestName, cfg.String()); err != nil {
-		return err
-	}
 	if err := os.MkdirAll(a.abs(a.source), 0755); err != nil {
 		return err
 	}
@@ -37,8 +30,35 @@ func (a app) initProject(ctx context.Context, kind string) error {
 			break
 		}
 	}
+	newRaylib := kind == "raylib" && !hasOdin
+	if newRaylib {
+		if err := checkPath(a.root, "web", true); err != nil {
+			return err
+		}
+		// Use Emscripten to link raylib's static archive. createFile preserves
+		// any manifest the user already has.
+		a.web = map[string]any{
+			"builder": "emscripten", "shell": "web/index.html",
+			"libraries": []string{"raylib"}, "exports": []string{"web_start"},
+		}
+	}
+	var cfg bytes.Buffer
+	if err := a.writeConfig(&cfg); err != nil {
+		return err
+	}
+	if err := a.createFile(manifestName, cfg.String()); err != nil {
+		return err
+	}
 	if !hasOdin {
 		if err := a.writeTemplates(kind, a.source); err != nil {
+			return err
+		}
+	}
+	if newRaylib {
+		if err := os.MkdirAll(a.abs("web"), 0755); err != nil {
+			return err
+		}
+		if err := a.writeTemplates("raylib-web", "web"); err != nil {
 			return err
 		}
 	}

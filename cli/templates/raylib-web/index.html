@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{name}}</title>
+  <style>
+    body { background: #111; color: #eee; font: 1rem system-ui; text-align: center; }
+    canvas { display: block; max-width: 100%; margin: auto; }
+  </style>
+</head>
+<body>
+  <p id="status" role="status">Loading…</p>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <script>
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      onRuntimeInitialized() {
+        Module._web_start();
+        Module.canvas.focus();
+        document.getElementById('status').textContent = 'Move with the arrow keys.';
+      },
+      onAbort() { document.getElementById('status').textContent = 'Could not start raylib.'; },
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

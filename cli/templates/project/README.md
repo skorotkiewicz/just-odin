@@ -16,7 +16,8 @@ An Odin project. Run `odn --help` to list all commands.
 - `odn run-wasi`: build and run the WASI module (requires wasmtime)
 - `odn build-wasm`: publish `{{out}}/{{name}}-web/` for static hosting
 - `odn run-wasm`: build and serve the browser module at http://127.0.0.1:8080
-- `[web]` is optional. The default `builder = "odin"` uses `js_wasm32` and `odin.js`.
+- The CLI starter uses `builder = "odin"` (`js_wasm32` and `odin.js`).
+  The raylib starter uses Emscripten; activate the SDK so `emcc` is on your `PATH`.
 - `builder = "emscripten"` requires `emcc` and a freestanding WASM entry point.
   Set `shell` (HTML), `libraries` (e.g. `["raylib"]` or local archives),
   `js_libraries` (JS files) and `exports` (function names without the C prefix) as needed.

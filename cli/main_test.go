@@ -195,3 +195,38 @@ fi
 		t.Fatal(err)
 	}
 }
+
+func TestInitWebBuilderForStarter(t *testing.T) {
+	for _, starter := range []struct{ kind, builder string }{{"cli", "odin"}, {"raylib", "emscripten"}} {
+		t.Run(starter.kind, func(t *testing.T) {
+			root := newFixture(t, "")
+			if _, err := invoke(t, root, "init", starter.kind, "--no-setup"); err != nil {
+				t.Fatal(err)
+			}
+			p, err := loadProject(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := p.web["builder"]; got != starter.builder {
+				t.Fatalf("web builder = %v; want %s", got, starter.builder)
+			}
+			shell := filepath.Join(root, "web", "index.html")
+			if starter.kind == "cli" {
+				if isFile(shell) {
+					t.Fatal("CLI starter should not need a browser shell")
+				}
+				return
+			}
+			want := map[string]any{"builder": "emscripten", "shell": "web/index.html", "libraries": []string{"raylib"}, "exports": []string{"web_start"}}
+			if !reflect.DeepEqual(p.web, want) {
+				t.Fatalf("raylib web settings = %#v; want %#v", p.web, want)
+			}
+			if html := read(t, shell); !strings.Contains(html, `<canvas id="canvas"`) || !strings.Contains(html, `{{{ SCRIPT }}}`) {
+				t.Fatal("missing Emscripten canvas or script placeholder")
+			}
+			if src := read(t, filepath.Join(root, p.source, "browser.odin")); !strings.Contains(src, "emscripten_set_main_loop(web_frame, 0, 0)") {
+				t.Fatal("raylib starter did not generate a browser frame loop")
+			}
+		})
+	}
+}
