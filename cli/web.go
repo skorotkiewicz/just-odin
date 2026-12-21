@@ -345,10 +345,8 @@ func (a app) serveWeb(ctx context.Context, port int) error {
 	}
 	defer listener.Close()
 	server := &http.Server{Handler: http.FileServerFS(root.FS()), ReadHeaderTimeout: 5 * time.Second}
-	go func() {
-		<-ctx.Done()
-		_ = server.Close()
-	}()
+	stop := context.AfterFunc(ctx, func() { _ = server.Close() })
+	defer stop()
 	fmt.Fprintf(a.out, "Serving http://%s (Ctrl-C to stop)\n", listener.Addr())
 	if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
 		return err

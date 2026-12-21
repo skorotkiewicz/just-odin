@@ -175,7 +175,7 @@ func (a app) clean() error {
 }
 
 func removeEmptyDir(path string) error {
-	err := os.Remove(path)
+	err := syscall.Rmdir(path)
 	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ENOTEMPTY) || errors.Is(err, syscall.EEXIST) {
 		return nil
 	}
