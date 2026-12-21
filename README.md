@@ -19,9 +19,23 @@ From the repository root:
 
 Put `odn` on your `PATH` to use it from any project. The binary itself does not need Go, Just, Python, or the source checkout. `setup-odin` installs only the compiler. `watch` and the local web server are built in; Wasmtime is needed only for `run-wasi`.
 
-## Enable Tab completion
+## Install on Arch Linux
 
-With `odn` on your `PATH`, generate a completion script once for your shell:
+With `base-devel` and Git installed, build and install `odn-git` from the current
+checkout (local commits only):
+
+```sh
+(cd packaging/arch && ODN_SOURCE="file://$(realpath ../..)" makepkg -si)
+```
+
+The package puts `odn` on your `PATH` and installs the Zsh and Bash completion
+scripts in the system-wide locations. Open a new shell to pick them up. Zsh
+uses `compinit`; Bash uses the `bash-completion` package.
+
+## Enable Tab completion manually
+
+If you built `odn` by hand instead of installing the Arch package, put it on
+your `PATH` and generate a completion script once for your shell:
 
 **Zsh**
 

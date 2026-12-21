@@ -1,0 +1,5 @@
+/odn/
+/pkg/
+/src/
+/*.pkg.tar.*
+/*.log

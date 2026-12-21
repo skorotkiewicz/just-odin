@@ -1,0 +1,48 @@
+pkgname=odn-git
+pkgver=r10.ge64ce24
+pkgrel=1
+pkgdesc='Command-line tool for Odin projects and toolchains'
+arch=('x86_64' 'aarch64')
+url='https://github.com/skorotkiewicz/just-odin'
+# The project does not currently declare a license.
+license=('LicenseRef-Unspecified')
+makedepends=('go>=1.25' 'git')
+optdepends=('gcc: build native Odin executables'
+            'git: initialize repositories in new projects'
+            'bash-completion: load Bash completions automatically'
+            'wasmtime: run WASI modules'
+            'emscripten: build sites using the Emscripten backend')
+provides=('odn')
+conflicts=('odn')
+options=('!lto')
+# Set ODN_SOURCE=file:///path/to/checkout to package local commits.
+source=("odn::git+${ODN_SOURCE:-${url}.git}")
+b2sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/odn"
+  printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$srcdir/odn/cli"
+  export CGO_ENABLED=0 GOTOOLCHAIN=local
+  go build -mod=readonly -trimpath -buildvcs=false -o odn .
+  ./odn completions bash > odn.bash
+  ./odn completions zsh > _odn
+}
+
+check() {
+  cd "$srcdir/odn/cli"
+  export CGO_ENABLED=0 GOTOOLCHAIN=local
+  go test -mod=readonly ./...
+  bash -n odn.bash
+}
+
+package() {
+  cd "$srcdir/odn"
+  install -Dm755 cli/odn "$pkgdir/usr/bin/odn"
+  install -Dm644 cli/odn.bash "$pkgdir/usr/share/bash-completion/completions/odn"
+  install -Dm644 cli/_odn "$pkgdir/usr/share/zsh/site-functions/_odn"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/odn/README.md"
+}
